@@ -489,45 +489,6 @@ export function SnakeGame() {
           <span className="text-accent">{highScore.toString().padStart(5, "0")}</span>
         </div>
       </div>
-      <div className="w-full max-w-[340px] rounded-lg border-2 border-primary/30 bg-card/80 px-3 py-2">
-        <p className="mb-2 text-center font-mono text-[10px] tracking-wider text-muted-foreground">CHOOSE HEAD</p>
-        <div className="grid grid-cols-3 gap-2">
-          {SNAKE_CHARACTERS.map((character) => (
-            <button
-              key={character.id}
-              type="button"
-              onClick={() => setSelectedCharacterId(character.id)}
-              className={`rounded-md border px-2 py-1.5 font-mono text-[9px] transition ${
-                selectedCharacterId === character.id
-                  ? "border-accent bg-accent/20 text-accent"
-                  : "border-primary/40 bg-background/60 text-primary-foreground hover:border-primary/70"
-              }`}
-            >
-              <div className="text-sm leading-none">{character.icon}</div>
-              <div className="mt-1 truncate">{character.name}</div>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="w-full max-w-[340px] rounded-lg border-2 border-accent/30 bg-card/80 px-3 py-2">
-        <p className="mb-2 text-center font-mono text-[10px] tracking-wider text-muted-foreground">DIFFICULTY</p>
-        <div className="grid grid-cols-3 gap-2">
-          {(Object.keys(DIFFICULTY_CONFIG) as Difficulty[]).map((level) => (
-            <button
-              key={level}
-              type="button"
-              onClick={() => setDifficulty(level)}
-              className={`rounded-md border px-2 py-1.5 font-mono text-[9px] transition ${
-                difficulty === level
-                  ? "border-primary bg-primary/20 text-primary"
-                  : "border-accent/40 bg-background/60 text-primary-foreground hover:border-accent/70"
-              }`}
-            >
-              {DIFFICULTY_CONFIG[level].label}
-            </button>
-          ))}
-        </div>
-      </div>
       <div className="flex flex-wrap justify-center gap-2 w-full max-w-[340px] font-mono text-[9px]">
         {isSpeedBoostActive && (
           <span className="rounded border border-primary/50 bg-primary/15 px-2 py-1 text-primary">⚡ SPEED BOOST</span>
@@ -765,6 +726,47 @@ export function SnakeGame() {
           ▼
         </button>
         <div />
+      </div>
+
+      <div className="w-full max-w-[340px] rounded-lg border-2 border-primary/30 bg-card/80 px-3 py-2">
+        <p className="mb-2 text-center font-mono text-[10px] tracking-wider text-muted-foreground">CHOOSE HEAD</p>
+        <div className="grid grid-cols-3 gap-2">
+          {SNAKE_CHARACTERS.map((character) => (
+            <button
+              key={character.id}
+              type="button"
+              onClick={() => setSelectedCharacterId(character.id)}
+              className={`rounded-md border px-2 py-1.5 font-mono text-[9px] transition ${
+                selectedCharacterId === character.id
+                  ? "border-accent bg-accent/20 text-accent"
+                  : "border-primary/40 bg-background/60 text-primary-foreground hover:border-primary/70"
+              }`}
+            >
+              <div className="text-sm leading-none">{character.icon}</div>
+              <div className="mt-1 truncate">{character.name}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="w-full max-w-[340px] rounded-lg border-2 border-accent/30 bg-card/80 px-3 py-2">
+        <p className="mb-2 text-center font-mono text-[10px] tracking-wider text-muted-foreground">DIFFICULTY</p>
+        <div className="grid grid-cols-3 gap-2">
+          {(Object.keys(DIFFICULTY_CONFIG) as Difficulty[]).map((level) => (
+            <button
+              key={level}
+              type="button"
+              onClick={() => setDifficulty(level)}
+              className={`rounded-md border px-2 py-1.5 font-mono text-[9px] transition ${
+                difficulty === level
+                  ? "border-primary bg-primary/20 text-primary"
+                  : "border-accent/40 bg-background/60 text-primary-foreground hover:border-accent/70"
+              }`}
+            >
+              {DIFFICULTY_CONFIG[level].label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Leaderboard */}
