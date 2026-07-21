@@ -41,27 +41,27 @@ const DIFFICULTY_CONFIG: Record<
 const SNAKE_CHARACTERS: SnakeCharacter[] = [
   {
     id: "neon-viper",
-    name: "NEON VIPER",
-    icon: "🐍",
-    headColor: "oklch(0.7 0.22 350)",
-    bodyColor: "oklch(0.75 0.18 350)",
-    glowColor: "oklch(0.85 0.15 350 / 0.5)",
+    name: "BUBBLEGUM",
+    icon: "💗",
+    headColor: "oklch(0.7 0.22 340)",
+    bodyColor: "oklch(0.87 0.09 340)",
+    glowColor: "oklch(0.85 0.15 340 / 0.6)",
   },
   {
     id: "pixel-kitty",
-    name: "PIXEL KITTY",
-    icon: "🐱",
-    headColor: "oklch(0.8 0.2 35)",
-    bodyColor: "oklch(0.78 0.16 20)",
-    glowColor: "oklch(0.88 0.14 30 / 0.5)",
+    name: "CHROME",
+    icon: "💿",
+    headColor: "oklch(0.8 0.03 230)",
+    bodyColor: "oklch(0.93 0.015 230)",
+    glowColor: "oklch(0.9 0.05 230 / 0.6)",
   },
   {
     id: "cosmic-dragon",
-    name: "COSMIC DRAGON",
-    icon: "🐉",
-    headColor: "oklch(0.74 0.2 260)",
-    bodyColor: "oklch(0.69 0.16 250)",
-    glowColor: "oklch(0.82 0.14 255 / 0.5)",
+    name: "HOLOGRAM",
+    icon: "✨",
+    headColor: "oklch(0.68 0.18 300)",
+    bodyColor: "oklch(0.86 0.08 300)",
+    glowColor: "oklch(0.82 0.16 300 / 0.6)",
   },
 ]
 
@@ -90,6 +90,12 @@ export function SnakeGame() {
   
   const directionRef = useRef(direction)
   const gameAreaRef = useRef<HTMLDivElement>(null)
+  const snakeRef = useRef(snake)
+  snakeRef.current = snake
+  const foodRef = useRef(food)
+  foodRef.current = food
+  const powerUpRef = useRef(powerUp)
+  powerUpRef.current = powerUp
   const activeCharacter =
     SNAKE_CHARACTERS.find((character) => character.id === selectedCharacterId) ?? SNAKE_CHARACTERS[0]
   const difficultyConfig = DIFFICULTY_CONFIG[difficulty]
@@ -247,28 +253,27 @@ export function SnakeGame() {
   useEffect(() => {
     if (gameStarted && !gameOver) return
 
-    const baseSnake = snake.length > 0 ? snake : [{ x: 10, y: 10 }]
+    const baseSnake = snakeRef.current.length > 0 ? snakeRef.current : [{ x: 10, y: 10 }]
     const rebuiltObstacles = generateObstacles(
       difficultyConfig.initialObstacles,
       baseSnake,
-      food,
-      powerUp?.position ?? null
+      foodRef.current,
+      powerUpRef.current?.position ?? null
     )
     const rebuiltFood = generateFood(baseSnake, rebuiltObstacles)
     setObstacles(rebuiltObstacles)
     setFood(rebuiltFood)
     setPowerUp(null)
     setSpeed(difficultyConfig.initialSpeed)
+    // Intentionally excludes snake/food/powerUp: this effect rebuilds the preview
+    // board on entering/leaving a round, and must not re-trigger on its own writes.
   }, [
     difficultyConfig.initialObstacles,
     difficultyConfig.initialSpeed,
-    food,
     gameOver,
     gameStarted,
     generateFood,
     generateObstacles,
-    powerUp?.position,
-    snake,
   ])
 
   const moveSnake = useCallback(() => {
@@ -480,35 +485,35 @@ export function SnakeGame() {
     <div className="flex flex-col items-center gap-6">
       {/* Score Display */}
       <div className="flex justify-between w-full max-w-[340px] font-mono text-xs">
-        <div className="flex flex-col items-center bg-card/80 px-4 py-2 rounded-lg border-2 border-primary/30">
-          <span className="text-muted-foreground text-[10px]">SCORE</span>
-          <span className="text-primary retro-glow">{score.toString().padStart(5, "0")}</span>
+        <div className="glossy flex flex-col items-center bg-card px-4 py-2 rounded-2xl border-2 border-white/70 flex-1 mr-2 bubble-shadow">
+          <span className="relative z-10 text-muted-foreground text-[10px] tracking-wide">SCORE</span>
+          <span className="relative z-10 text-foreground font-semibold">{score.toString().padStart(5, "0")}</span>
         </div>
-        <div className="flex flex-col items-center bg-card/80 px-4 py-2 rounded-lg border-2 border-accent/30">
-          <span className="text-muted-foreground text-[10px]">HI-SCORE</span>
-          <span className="text-accent">{highScore.toString().padStart(5, "0")}</span>
+        <div className="glossy flex flex-col items-center bg-card px-4 py-2 rounded-2xl border-2 border-white/70 flex-1 bubble-shadow">
+          <span className="relative z-10 text-muted-foreground text-[10px] tracking-wide">HI-SCORE</span>
+          <span className="relative z-10 text-primary font-semibold">{highScore.toString().padStart(5, "0")}</span>
         </div>
       </div>
       <div className="flex flex-wrap justify-center gap-2 w-full max-w-[340px] font-mono text-[9px]">
         {isSpeedBoostActive && (
-          <span className="rounded border border-primary/50 bg-primary/15 px-2 py-1 text-primary">⚡ SPEED BOOST</span>
+          <span className="glossy rounded-full border-2 border-white/70 bg-primary/80 px-3 py-1 text-primary-foreground tracking-wide">⚡ SPEED</span>
         )}
         {isInvincibleActive && (
-          <span className="rounded border border-accent/50 bg-accent/15 px-2 py-1 text-accent">🛡 INVINCIBLE</span>
+          <span className="glossy rounded-full border-2 border-white/70 bg-accent/80 px-3 py-1 text-accent-foreground tracking-wide">🛡 SHIELD</span>
         )}
         {isMultiplierActive && (
-          <span className="rounded border border-emerald-400/40 bg-emerald-500/15 px-2 py-1 text-emerald-300">✦ 2X POINTS</span>
+          <span className="glossy rounded-full border-2 border-white/70 holo-fill px-3 py-1 text-white tracking-wide">✦ 2X</span>
         )}
       </div>
 
       {/* Game Area */}
       <div 
         ref={gameAreaRef}
-        className="relative arcade-border rounded-lg crt-effect"
+        className="relative rounded-[1.5rem] border-4 border-[var(--game-border)] shadow-xl"
         style={{
           width: GRID_SIZE * CELL_SIZE + 8,
           height: GRID_SIZE * CELL_SIZE + 8,
-          background: "oklch(0.18 0.04 330)",
+          background: "var(--game-bg)",
         }}
       >
         {/* Grid background */}
@@ -516,111 +521,102 @@ export function SnakeGame() {
           className="absolute inset-1 pixel-perfect"
           style={{
             backgroundImage: `
-              linear-gradient(oklch(0.25 0.06 330) 1px, transparent 1px),
-              linear-gradient(90deg, oklch(0.25 0.06 330) 1px, transparent 1px)
+              linear-gradient(var(--game-grid) 1px, transparent 1px),
+              linear-gradient(90deg, var(--game-grid) 1px, transparent 1px)
             `,
             backgroundSize: `${CELL_SIZE}px ${CELL_SIZE}px`,
           }}
         />
 
-        {/* Obstacles */}
+        {/* Obstacles: little chrome cubes */}
         {obstacles.map((obstacle, index) => (
           <div
             key={`obstacle-${index}-${obstacle.x}-${obstacle.y}`}
-            className="absolute rounded-sm"
+            className="absolute rounded-md"
             style={{
               width: CELL_SIZE - 2,
               height: CELL_SIZE - 2,
               left: obstacle.x * CELL_SIZE + 5,
               top: obstacle.y * CELL_SIZE + 5,
-              background: "oklch(0.62 0.03 300)",
-              boxShadow: "inset 0 0 2px oklch(0.75 0.05 310 / 0.6), 0 0 4px oklch(0.6 0.02 300 / 0.8)",
+              background: "linear-gradient(160deg, #eef3f9 0%, #aebbd0 45%, #6b7a95 100%)",
+              boxShadow: "inset 0 1px 1px rgba(255,255,255,0.8), 0 1px 2px rgba(0,0,0,0.4)",
             }}
           />
         ))}
 
-        {/* Snake */}
+        {/* Snake: glossy jelly-bubble segments with a highlight shine */}
         {snake.map((segment, index) => (
           <div
             key={index}
-            className="absolute rounded-sm transition-all duration-75"
+            className="absolute transition-all duration-75 rounded-full"
             style={{
               width: CELL_SIZE - 2,
               height: CELL_SIZE - 2,
               left: segment.x * CELL_SIZE + 5,
               top: segment.y * CELL_SIZE + 5,
-              background: index === 0 
-                ? activeCharacter.headColor
-                : activeCharacter.bodyColor,
-              boxShadow: index === 0 
-                ? `0 0 8px ${activeCharacter.glowColor}, inset 0 0 4px ${activeCharacter.glowColor}`
-                : `0 0 4px ${activeCharacter.glowColor}, inset 0 0 2px ${activeCharacter.glowColor}`,
-              borderRadius: index === 0 ? "4px" : "2px",
+              background: index === 0
+                ? `radial-gradient(circle at 32% 28%, white 0%, ${activeCharacter.headColor} 45%, ${activeCharacter.headColor} 100%)`
+                : `radial-gradient(circle at 32% 28%, white 0%, ${activeCharacter.bodyColor} 45%, ${activeCharacter.bodyColor} 100%)`,
+              boxShadow: index === 0
+                ? `0 0 6px ${activeCharacter.glowColor}, inset 0 -2px 3px rgba(0,0,0,0.15)`
+                : `inset 0 -1px 2px rgba(0,0,0,0.1)`,
             }}
           >
-            {/* Snake face on head */}
             {index === 0 && (
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-[10px] leading-none">{activeCharacter.icon}</span>
+                <span className="text-[9px] leading-none">{activeCharacter.icon}</span>
               </div>
             )}
           </div>
         ))}
 
-        {/* Food (cute heart/cherry) */}
+        {/* Food: a glossy pink heart that bobs */}
         <div
-          className="absolute bounce-food"
+          className="absolute bob flex items-center justify-center"
           style={{
             width: CELL_SIZE - 2,
             height: CELL_SIZE - 2,
             left: food.x * CELL_SIZE + 5,
             top: food.y * CELL_SIZE + 5,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
           }}
         >
-          <div 
-            className="text-accent"
+          <span
             style={{
-              fontSize: CELL_SIZE - 4,
-              filter: "drop-shadow(0 0 4px oklch(0.75 0.2 20))",
+              fontSize: CELL_SIZE - 3,
+              filter: "drop-shadow(0 0 4px var(--food))",
             }}
           >
-            ♥
-          </div>
+            💗
+          </span>
         </div>
 
-        {/* Power-up */}
+        {/* Power-up: a sparkly gradient orb */}
         {powerUp && (
           <div
-            className="absolute animate-pulse"
+            className="absolute flex items-center justify-center rounded-full holo-fill animate-pulse"
             style={{
               width: CELL_SIZE - 2,
               height: CELL_SIZE - 2,
               left: powerUp.position.x * CELL_SIZE + 5,
               top: powerUp.position.y * CELL_SIZE + 5,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: CELL_SIZE - 5,
-              filter: "drop-shadow(0 0 6px oklch(0.85 0.18 80))",
+              fontSize: CELL_SIZE - 8,
+              boxShadow: "0 0 8px rgba(255,255,255,0.7)",
             }}
           >
             {powerUp.type === "SPEED" ? "⚡" : powerUp.type === "INVINCIBLE" ? "🛡" : "✦"}
           </div>
         )}
 
-        {/* Start Screen Overlay */}
+        {/* Start Screen Overlay: a scrim over the board, not a wall in front of it */}
         {!gameStarted && !gameOver && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-foreground/80 rounded-lg z-20">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--game-bg)]/85 rounded-[1.3rem] z-20">
             <div className="text-center space-y-4">
-              <h2 className="font-mono text-lg text-primary retro-glow">SNAKEY</h2>
-              <div className="text-3xl">{activeCharacter.icon}💕</div>
-              <p className="font-mono text-[10px] text-primary-foreground blink">
+              <h2 className="font-display holo-text text-2xl font-extrabold">Snakey</h2>
+              <div className="text-2xl">{activeCharacter.icon} 💗</div>
+              <p className="font-mono text-[10px] text-[var(--game-fg)] blink tracking-wide">
                 PRESS SPACE TO START
               </p>
-              <p className="font-mono text-[8px] text-primary-foreground/70 mt-2">
+              <p className="font-mono text-[8px] text-[var(--game-fg)]/60 mt-2 tracking-wide">
                 USE ARROW KEYS OR WASD
               </p>
             </div>
@@ -629,10 +625,10 @@ export function SnakeGame() {
 
         {/* Pause Overlay */}
         {isPaused && !gameOver && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-foreground/80 rounded-lg z-20">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--game-bg)]/85 rounded-[1.3rem] z-20">
             <div className="text-center space-y-4">
-              <h2 className="font-mono text-sm text-primary retro-glow">PAUSED</h2>
-              <p className="font-mono text-[10px] text-primary-foreground blink">
+              <h2 className="font-display holo-text text-xl font-extrabold tracking-wide">PAUSED</h2>
+              <p className="font-mono text-[10px] text-[var(--game-fg)] blink tracking-wide">
                 PRESS SPACE TO CONTINUE
               </p>
             </div>
@@ -641,30 +637,30 @@ export function SnakeGame() {
 
         {/* Game Over Overlay */}
         {gameOver && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-foreground/80 rounded-lg z-20">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--game-bg)]/90 rounded-[1.3rem] z-20">
             <div className="text-center space-y-4">
-              <h2 className="font-mono text-sm text-destructive">GAME OVER</h2>
+              <h2 className="font-display text-xl font-extrabold text-destructive tracking-wide">GAME OVER</h2>
               <div className="text-2xl">💔</div>
-              <p className="font-mono text-xs text-primary-foreground">
+              <p className="font-mono text-xs text-[var(--game-fg)]">
                 SCORE: {score}
               </p>
               {score === highScore && score > 0 && (
-                <p className="font-mono text-[10px] text-accent">NEW HIGH SCORE!</p>
+                <p className="font-mono text-[10px] holo-text font-semibold tracking-wide">NEW HIGH SCORE</p>
               )}
               {qualifiesForLeaderboard && (
-                <div className="space-y-2 rounded-md border border-accent/40 bg-background/70 p-3">
-                  <p className="font-mono text-[10px] text-accent">TOP SCORE! ENTER YOUR NAME</p>
+                <div className="glossy space-y-2 rounded-2xl border-2 border-white/40 bg-black/25 p-3">
+                  <p className="font-mono text-[10px] text-primary tracking-wide">TOP SCORE — ENTER YOUR NAME</p>
                   <input
                     value={playerName}
                     onChange={(e) => setPlayerName(e.target.value)}
                     maxLength={12}
                     placeholder="PLAYER"
-                    className="w-full rounded border border-primary/50 bg-card px-2 py-1 text-center font-mono text-[10px] uppercase tracking-wider text-foreground outline-none ring-primary/40 placeholder:text-muted-foreground focus:ring-2"
+                    className="relative z-10 w-full rounded-full border border-white/30 bg-[var(--game-bg)] px-3 py-1 text-center font-mono text-[10px] uppercase tracking-wider text-[var(--game-fg)] outline-none ring-primary/40 placeholder:text-[var(--game-fg)]/40 focus:ring-2"
                   />
                   <button
                     type="button"
                     onClick={saveScore}
-                    className="w-full rounded bg-accent px-2 py-1 font-mono text-[10px] text-accent-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="relative z-10 w-full rounded-full bg-primary px-2 py-1 font-mono text-[10px] text-primary-foreground tracking-wide transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                     disabled={playerName.trim().length === 0}
                   >
                     SAVE SCORE
@@ -672,9 +668,9 @@ export function SnakeGame() {
                 </div>
               )}
               {scoreSaved && (
-                <p className="font-mono text-[10px] text-accent">SCORE SAVED TO LEADERBOARD</p>
+                <p className="font-mono text-[10px] text-primary tracking-wide">SCORE SAVED TO LEADERBOARD</p>
               )}
-              <p className="font-mono text-[10px] text-primary-foreground blink mt-2">
+              <p className="font-mono text-[10px] text-[var(--game-fg)] blink mt-2 tracking-wide">
                 PRESS SPACE TO RETRY
               </p>
             </div>
@@ -687,18 +683,18 @@ export function SnakeGame() {
         <div />
         <button
           onClick={() => handleDirectionButton("UP")}
-          className="aspect-square bg-primary/80 hover:bg-primary active:scale-95 rounded-lg flex items-center justify-center text-primary-foreground font-mono text-lg transition-all shadow-lg border-2 border-primary/50"
+          className="glossy aspect-square bg-card hover:bg-secondary active:scale-95 rounded-full flex items-center justify-center text-foreground font-mono text-lg transition-all border-2 border-white/70 bubble-shadow"
           aria-label="Move up"
         >
-          ▲
+          <span className="relative z-10">▲</span>
         </button>
         <div />
         <button
           onClick={() => handleDirectionButton("LEFT")}
-          className="aspect-square bg-primary/80 hover:bg-primary active:scale-95 rounded-lg flex items-center justify-center text-primary-foreground font-mono text-lg transition-all shadow-lg border-2 border-primary/50"
+          className="glossy aspect-square bg-card hover:bg-secondary active:scale-95 rounded-full flex items-center justify-center text-foreground font-mono text-lg transition-all border-2 border-white/70 bubble-shadow"
           aria-label="Move left"
         >
-          ◄
+          <span className="relative z-10">◄</span>
         </button>
         <button
           onClick={() => {
@@ -706,40 +702,40 @@ export function SnakeGame() {
             else if (gameStarted) setIsPaused(p => !p)
             else setGameStarted(true)
           }}
-          className="aspect-square bg-accent/80 hover:bg-accent active:scale-95 rounded-lg flex items-center justify-center text-accent-foreground font-mono text-[10px] transition-all shadow-lg border-2 border-accent/50"
+          className="glossy aspect-square bg-primary hover:opacity-90 active:scale-95 rounded-full flex items-center justify-center text-primary-foreground font-mono text-lg transition-all border-2 border-white/70 bubble-shadow"
         >
-          {gameOver ? "↺" : isPaused ? "▶" : gameStarted ? "❚❚" : "▶"}
+          <span className="relative z-10">{gameOver ? "↺" : isPaused ? "▶" : gameStarted ? "❚❚" : "▶"}</span>
         </button>
         <button
           onClick={() => handleDirectionButton("RIGHT")}
-          className="aspect-square bg-primary/80 hover:bg-primary active:scale-95 rounded-lg flex items-center justify-center text-primary-foreground font-mono text-lg transition-all shadow-lg border-2 border-primary/50"
+          className="glossy aspect-square bg-card hover:bg-secondary active:scale-95 rounded-full flex items-center justify-center text-foreground font-mono text-lg transition-all border-2 border-white/70 bubble-shadow"
           aria-label="Move right"
         >
-          ►
+          <span className="relative z-10">►</span>
         </button>
         <div />
         <button
           onClick={() => handleDirectionButton("DOWN")}
-          className="aspect-square bg-primary/80 hover:bg-primary active:scale-95 rounded-lg flex items-center justify-center text-primary-foreground font-mono text-lg transition-all shadow-lg border-2 border-primary/50"
+          className="glossy aspect-square bg-card hover:bg-secondary active:scale-95 rounded-full flex items-center justify-center text-foreground font-mono text-lg transition-all border-2 border-white/70 bubble-shadow"
           aria-label="Move down"
         >
-          ▼
+          <span className="relative z-10">▼</span>
         </button>
         <div />
       </div>
 
-      <div className="w-full max-w-[340px] rounded-lg border-2 border-primary/30 bg-card/80 px-3 py-2">
-        <p className="mb-2 text-center font-mono text-[10px] tracking-wider text-muted-foreground">CHOOSE HEAD</p>
-        <div className="grid grid-cols-3 gap-2">
+      <div className="glossy w-full max-w-[340px] rounded-2xl border-2 border-white/70 bg-card px-3 py-2 bubble-shadow">
+        <p className="relative z-10 mb-2 text-center font-mono text-[10px] tracking-wider text-muted-foreground">CHOOSE HEAD</p>
+        <div className="relative z-10 grid grid-cols-3 gap-2">
           {SNAKE_CHARACTERS.map((character) => (
             <button
               key={character.id}
               type="button"
               onClick={() => setSelectedCharacterId(character.id)}
-              className={`rounded-md border px-2 py-1.5 font-mono text-[9px] transition ${
+              className={`rounded-xl border-2 px-2 py-1.5 font-mono text-[9px] transition ${
                 selectedCharacterId === character.id
-                  ? "border-accent bg-accent/20 text-accent"
-                  : "border-primary/40 bg-background/60 text-primary-foreground hover:border-primary/70"
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border bg-background text-muted-foreground hover:border-primary/40"
               }`}
             >
               <div className="text-sm leading-none">{character.icon}</div>
@@ -749,18 +745,18 @@ export function SnakeGame() {
         </div>
       </div>
 
-      <div className="w-full max-w-[340px] rounded-lg border-2 border-accent/30 bg-card/80 px-3 py-2">
-        <p className="mb-2 text-center font-mono text-[10px] tracking-wider text-muted-foreground">DIFFICULTY</p>
-        <div className="grid grid-cols-3 gap-2">
+      <div className="glossy w-full max-w-[340px] rounded-2xl border-2 border-white/70 bg-card px-3 py-2 bubble-shadow">
+        <p className="relative z-10 mb-2 text-center font-mono text-[10px] tracking-wider text-muted-foreground">DIFFICULTY</p>
+        <div className="relative z-10 grid grid-cols-3 gap-2">
           {(Object.keys(DIFFICULTY_CONFIG) as Difficulty[]).map((level) => (
             <button
               key={level}
               type="button"
               onClick={() => setDifficulty(level)}
-              className={`rounded-md border px-2 py-1.5 font-mono text-[9px] transition ${
+              className={`rounded-xl border-2 px-2 py-1.5 font-mono text-[9px] transition ${
                 difficulty === level
-                  ? "border-primary bg-primary/20 text-primary"
-                  : "border-accent/40 bg-background/60 text-primary-foreground hover:border-accent/70"
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border bg-background text-muted-foreground hover:border-primary/40"
               }`}
             >
               {DIFFICULTY_CONFIG[level].label}
@@ -770,23 +766,23 @@ export function SnakeGame() {
       </div>
 
       {/* Leaderboard */}
-      <div className="w-full max-w-[340px] rounded-lg border-2 border-primary/30 bg-card/80 px-4 py-3 shadow-lg">
-        <div className="mb-2 flex items-center justify-between">
-          <h3 className="font-mono text-[11px] tracking-wider text-primary">LEADERBOARD</h3>
+      <div className="glossy w-full max-w-[340px] rounded-2xl border-2 border-white/70 bg-card px-4 py-3 bubble-shadow">
+        <div className="relative z-10 mb-2 flex items-center justify-between">
+          <h3 className="font-display holo-text text-[13px] font-bold tracking-wide">✦ LEADERBOARD</h3>
           <span className="font-mono text-[9px] text-muted-foreground">TOP {MAX_LEADERBOARD_ENTRIES}</span>
         </div>
         {leaderboard.length === 0 ? (
-          <p className="font-mono text-[10px] text-muted-foreground">No scores yet. Be the first legend.</p>
+          <p className="relative z-10 font-mono text-[10px] text-muted-foreground">No scores yet. Be the first legend.</p>
         ) : (
-          <div className="space-y-1.5">
+          <div className="relative z-10 space-y-1.5">
             {leaderboard.map((entry, index) => (
               <div
                 key={`${entry.name}-${entry.score}-${entry.date}-${index}`}
-                className="grid grid-cols-[20px_1fr_auto] items-center gap-2 rounded bg-background/50 px-2 py-1 font-mono text-[10px]"
+                className="grid grid-cols-[20px_1fr_auto] items-center gap-2 rounded-full bg-background px-3 py-1 font-mono text-[10px]"
               >
                 <span className="text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
-                <span className="truncate text-primary-foreground">{entry.name}</span>
-                <span className="text-accent">{entry.score.toString().padStart(5, "0")}</span>
+                <span className="truncate text-foreground">{entry.name}</span>
+                <span className="text-primary">{entry.score.toString().padStart(5, "0")}</span>
               </div>
             ))}
           </div>
@@ -799,7 +795,7 @@ export function SnakeGame() {
         <p>SPACE TO PAUSE/START</p>
         <p>HEAD: {activeCharacter.name}</p>
         <p>MODE: {difficultyConfig.label}</p>
-        <p>POWER-UPS: ⚡ SPEED, 🛡 INVINCIBLE, ✦ 2X POINTS</p>
+        <p>POWER-UPS: ⚡ SPEED, 🛡 SHIELD, ✦ 2X POINTS</p>
       </div>
     </div>
   )
